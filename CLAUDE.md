@@ -165,8 +165,15 @@ Knowledge graph at `graphify-out/`.
 lessons + the latest sessions. The complete session-by-session history up to 2026-10-06 is in
 `docs/decisions_log.md` — search it before re-deriving an old result.)*
 
-### Current state (as of 2026-10-06)
+### Current state (as of 2026-10-06; paper models updated 2026-12-21)
 
+- **PAPER MODELS (final, frozen copy in `data/data_paper/`, see its README.md)**: prior/dataset = prog2026
+  (`stream_agama_spray_massloss_ibata_m200c_v4_prog2026`, `training_data_300000.npz`), NOT the rc38 x Eilers19
+  sys3 runs below. **Global** = trial 14 of `tuningtest_2modal_bspline_core080_prog2026_study` (NOT trial 14 of the
+  older `..._core080_study`): `stream_fusion_2modal_oldgrid` + `stream_global_streamfinder_bspline_core080`, drop 0.5;
+  comp RMSE/calib 0.618/0.029. **Local** = trial 1 of `stream_2modal_bspline_local_study` (coupling flow, curve TST
+  warm-started from global 14; all real-data locals inside their priors). The 1e6 retrains (`1e6global_14`,
+  `1e6local_14`) are not used. Figure commits `7b2114b`, `e7eaf53`, `22f54bb`.
 - **Prior family**: `stream_agama_spray_massloss_ibata_m200c_v4_prog2026_rc38*` (Chen+2024 spray with
   linear mass loss, 10^3 particles, halo by (log10 M200, ln c'), Moster-conditional stellar mass with
   thin+thick disks, no rotation-curve rejection). Active variant: **rc38 x Eilers19 sys3**
@@ -321,3 +328,14 @@ lessons + the latest sessions. The complete session-by-session history up to 202
   Streams (`ppc/streams_bspline_core080/`, = rc38 run): all tracks inside the sim 90 % band except Pal5 parallax (0.45),
   |z|max <= 1.9; NN pull log10 M200 +0.75-0.82 sd and log10 M* +0.75-0.99 sd for all three streams (curve+scalars put
   M200 slightly LOW, 11.92 -- the one mild disagreement). Rotation curve sys3: see 2026-10-03.
+- Session 2026-12-21 (paper-model trace + archive): traced the paper's B-spline models from git (see Current state).
+  Copied (real copies, byte-verified) the 300k training + 333 test sets, global trial 14, local trial 1 (its symlinked
+  study-level `preprocessing_state.npz` dereferenced), the study's `warm/vcirc_kms.npz` + `best_trials.json`, the 1e6
+  retrains, the local candidates' (13/16/17) paper PPCs and both Optuna journal logs into `data/data_paper/` (~18 GB)
+  so `data/data_jarvis/` can be cleaned. Hydra configs inside still name the original paths. The 10-16 draft
+  (`eval_real_50k/paper_text_updated.tex`) still has the old particle-local paragraph (NGC3201 t_end 1.90 below
+  floor); the B-spline local text is `local_trial1/local_posterior_paragraph.txt`. 1e6 training set NOT copied.
+  Paper: https://arxiv.org/abs/2607.20725. `data/data_paper/README.md` documents the dataset recipe, both models'
+  hyperparameters, retrain commands and a figure -> script table. The lenient leave-one-out PPC used PARTICLE local
+  trial 6 (`stream_2modal_particles_local_study`), whose weights were deleted in the cleanup (posteriors/PPCs survive in
+  `global_trial14/eval_real_10k_leaveoneout/`; params in `tuning_logs/`).
